@@ -18,7 +18,9 @@
     "ai": "node scripts/run-ai.mjs",
     "openapi": "node scripts/openapi.mjs",
     "test:browser": "node scripts/browser-test.mjs",
-    "test:load": "node scripts/load-test.mjs"
+    "test:load": "node scripts/load-test.mjs",
+    "mail:test": "node --env-file=.env scripts/mail-test.mjs",
+    "admin:create": "node --conditions=react-server --import tsx scripts/create-admin.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1196.0",

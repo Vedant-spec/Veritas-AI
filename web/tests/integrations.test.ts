@@ -39,7 +39,7 @@ afterAll(() => { smtp.close(); s3.close(); });
 
 describe("SMTP delivery", () => {
   it("sends through the configured server", async () => {
-    await sendMail("someone@example.test", "Hello", "Body text here");
+    await sendMail("someone@example.com", "Hello", "Body text here");
     expect(mail[0]).toContain("Subject: Hello");
     expect(mail[0]).toContain("Body text here");
   });

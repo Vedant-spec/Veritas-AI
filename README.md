@@ -45,6 +45,16 @@ Open http://localhost:3000. Development accounts and their generated password ar
 Without `SMTP_URL` in `web/.env`, emails are written to `web/.data/outbox.log`. Set it to send real mail.
 `pip` may warn that facenet-pytorch wants an older torch; that is expected and the tests cover it.
 
+## Email (free with Gmail)
+
+1. Turn on 2-Step Verification for the Gmail account.
+2. Create an app password at https://myaccount.google.com/apppasswords.
+3. In `web/.env` set `SMTP_USER` to the address and `SMTP_PASS` to the 16-character app password.
+4. In `web/`, run `npm run mail:test -- you@example.com`, then restart the web app.
+
+Free Gmail accounts are commonly reported to allow about 500 recipients a day. Addresses ending in
+`.test` (the seeded accounts) are never sent to; their messages stay in `web/.data/outbox.log`.
+
 ## Detection models
 
 The weights are not in the repository. Place them in `ai-service/models/` as listed in
@@ -72,4 +82,4 @@ Generate a connect code in the web app under Settings, Security.
 | `npm run test:browser` (web, stack running, extension built) | Real Chrome: accessibility, camera flow, extension |
 | `npm run test:load` (web, stack running) | Short local load check |
 
-See also: [project report](PROJECT_REPORT.md), [status](PROJECT_STATUS.md), [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md), [database](DATABASE_SCHEMA.md), [API](API_DOCUMENTATION.md), [security](SECURITY.md), [testing](TESTING_REPORT.md), [deployment](DEPLOYMENT_GUIDE.md), [roadmap](DEVELOPMENT_ROADMAP.md).
+See also: [hosting](HOSTING.md), [project report](PROJECT_REPORT.md), [status](PROJECT_STATUS.md), [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md), [database](DATABASE_SCHEMA.md), [API](API_DOCUMENTATION.md), [security](SECURITY.md), [testing](TESTING_REPORT.md), [deployment](DEPLOYMENT_GUIDE.md), [roadmap](DEVELOPMENT_ROADMAP.md).
