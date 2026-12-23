@@ -19,6 +19,7 @@ const schema = z.object({
   S3_BUCKET: z.string().optional(),
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().default("us-east-1"),
+  TRUST_FETCH_SITE: z.enum(["true", "false"]).default("false"),
   REQUIRE_STAFF_MFA: z.enum(["true", "false"]).default("true"),
 });
 

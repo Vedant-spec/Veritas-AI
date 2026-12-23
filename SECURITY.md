@@ -6,7 +6,7 @@ This system has **not** had an independent security review or penetration test.
 - Argon2id; 12+ character policy; lockout after 8 failures; TOTP with replay protection; hashed recovery codes.
 - Hashed, revocable server sessions with idle and absolute expiry; HttpOnly SameSite cookies (Secure over HTTPS); sessions revoked on password, role or status change.
 - Authorisation on the server for every route and page; ownership checks return 404; admins cannot open user media; biometrics only for the owner or assigned reviewer.
-- CSRF origin check; nonce-based CSP; frame, sniffing and referrer headers; HSTS in production; no CORS grants.
+- CSRF origin check (in GitHub Codespaces, whose proxy rewrites Origin, the browser-set `Sec-Fetch-Site: same-origin` is also accepted, via `TRUST_FETCH_SITE=true`); nonce-based CSP; frame, sniffing and referrer headers; HSTS in production; no CORS grants.
 - Zod validation; Prisma parameterised queries; React escaping.
 - Uploads: magic-byte type detection, size and pixel limits, full image decode, server-generated storage keys. The server never fetches user-supplied URLs, including remote manifest URLs inside uploaded files.
 - Files and MFA secrets encrypted with AES-256-GCM, bound to their record.

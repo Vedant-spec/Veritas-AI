@@ -8,6 +8,7 @@ x-web-env: &web-env
   AI_SERVICE_URL: http://ai:8000
   STORAGE_DIR: /data/storage
   REQUIRE_STAFF_MFA: "true"
+  TRUST_FETCH_SITE: ${TRUST_FETCH_SITE:-false}
   SMTP_URL: ${SMTP_URL:-}
   SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
   SMTP_PORT: ${SMTP_PORT:-465}

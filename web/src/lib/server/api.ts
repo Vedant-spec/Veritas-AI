@@ -6,6 +6,7 @@ import { currentSession, hasRole, resolveToken, staffNeedsMfa } from "./session"
 import { resolveApiKey } from "./api-keys";
 import { rateLimit } from "./ratelimit";
 import { env } from "./env";
+import { isOwnOrigin } from "../same-origin";
 import { reportError } from "./report-error";
 
 export class ApiError extends Error {
@@ -31,7 +32,7 @@ export function route(opts: Options, handler: (ctx: Ctx) => Promise<unknown>) {
     try {
       const auth = opts.auth ?? "web";
       // Cookie-authenticated and anonymous browser mutations must come from our own origin.
-      if (auth !== "extension" && auth !== "apikey" && MUTATING.has(req.method) && req.headers.get("origin") !== new URL(env().APP_URL).origin) {
+      if (auth !== "extension" && auth !== "apikey" && MUTATING.has(req.method) && !isOwnOrigin(req.headers, env().APP_URL, env().TRUST_FETCH_SITE === "true")) {
         fail(403, "Cross-origin request blocked");
       }
       // Multipart bodies are buffered in memory, so require a declared, bounded size up front.

@@ -22,8 +22,11 @@ if [ -n "${CODESPACE_NAME:-}" ]; then
 else
   url="http://localhost:3000"
 fi
-sed -i '/^APP_URL=/d' .env
-echo "APP_URL=${url}" >> .env
+# Codespaces rewrites the Origin header, so the app must also accept the browser's Sec-Fetch-Site mark there.
+trust=false
+if [ -n "${CODESPACE_NAME:-}" ]; then trust=true; fi
+sed -i '/^APP_URL=/d; /^TRUST_FETCH_SITE=/d' .env
+printf 'APP_URL=%s\nTRUST_FETCH_SITE=%s\n' "$url" "$trust" >> .env
 
 if grep -qx 'MODEL_MODE=research' .env; then
   # Skips files that are already present and match their checksums.
