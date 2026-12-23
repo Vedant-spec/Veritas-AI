@@ -1,6 +1,5 @@
 {
   "name": "VERITAS AI",
-  "image": "mcr.microsoft.com/devcontainers/universal:2",
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
   "forwardPorts": [3000],
   "portsAttributes": { "3000": { "label": "VERITAS AI" } },
