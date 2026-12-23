@@ -1,6 +1,6 @@
 // Creates local development accounts. Refuses to run in production.
 import { randomBytes } from "node:crypto";
-import { appendFile } from "node:fs/promises";
+import { appendFile, mkdir } from "node:fs/promises";
 import { db } from "../src/lib/server/db";
 import { hashPassword } from "../src/lib/server/password";
 
@@ -20,6 +20,7 @@ for (const a of accounts) {
   created++;
 }
 if (created) {
+  await mkdir(".data", { recursive: true }); // absent on a fresh clone
   await appendFile(".data/dev-accounts.txt", `${accounts.map((a) => a.email).join(", ")}\npassword: ${password}\n`);
   console.log(`Created ${created} dev account(s). Credentials are in web/.data/dev-accounts.txt`);
 } else console.log("Dev accounts already exist.");
