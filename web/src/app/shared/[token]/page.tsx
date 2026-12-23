@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { Badge, DemoBanner, ResearchNote, Gauge, Logo, RiskBadge } from "@/components/ui";
+import { VerdictBanner } from "@/components/verdict";
+import { mediaVerdict } from "@/lib/verdict";
 import { ProvenancePanel } from "@/components/provenance";
 import { db } from "@/lib/server/db";
 import { sha256 } from "@/lib/server/crypto";
@@ -21,6 +23,7 @@ export default async function Shared({ params }: { params: Promise<{ token: stri
       <h1 className="mt-6 text-2xl font-bold">Shared analysis result</h1>
       <p className="mb-4 text-sm text-muted">Read-only. Available until {link.expiresAt.toISOString().slice(0, 10)}. <Badge>{a.fileName}</Badge></p>
       {a.isDemo ? <DemoBanner /> : <ResearchNote />}
+      <VerdictBanner verdict={mediaVerdict(a.category!, a.isDemo, (a.provenance as unknown as Provenance | null)?.credentials.declares_ai)} />
       <section className="card flex flex-col items-center gap-3 text-center">
         <Gauge score={a.score!} category={a.category!} /><RiskBadge category={a.category} />
         <p className="text-xs text-muted">{DISCLAIMER}</p>

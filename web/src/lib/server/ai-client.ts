@@ -27,6 +27,7 @@ export const compareResponse = z.object({
   model,
   similarity: z.number().int().min(0).max(100).nullable(),
   liveness: z.enum(["not_performed", "passed", "failed"]),
+  photo_checks: z.object({ capture: z.number().int().min(0).max(100), reference: z.number().int().min(0).max(100) }).nullable(),
   signals: z.array(signal),
   limitations: z.array(z.string()),
 });

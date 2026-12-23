@@ -110,8 +110,13 @@ def compare(capture: UploadFile = File(...), reference: UploadFile = File(...), 
             signals.append(signal(f"Head-turn check {liveness}", reason, "info" if passed else "critical"))
     if liveness == "not_performed":
         signals.append(signal("Head-turn check not performed", "No liveness evidence was gathered."))
+    # Whether each photo itself looks manipulated. Placeholder scores are never reported here.
+    photo_checks = None
+    if detector.mode != "demo":
+        photo_checks = {"capture": detector.analyze(a, [first]).score, "reference": detector.analyze(b, [second]).score}
     return {
         "model": detector.info,
+        "photo_checks": photo_checks,
         "similarity": score,
         "liveness": liveness,
         "signals": signals,

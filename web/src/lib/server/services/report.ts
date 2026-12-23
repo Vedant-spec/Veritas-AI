@@ -1,6 +1,7 @@
 import "server-only";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { CATEGORY_LABEL, DEMO_NOTICE, DISCLAIMER, RESEARCH_NOTICE } from "@/lib/risk";
+import { mediaVerdict } from "@/lib/verdict";
 import type { ownedAnalysis } from "./analyses";
 
 type A = Awaited<ReturnType<typeof ownedAnalysis>>;
@@ -42,6 +43,8 @@ export async function buildReport(a: A, sections: Set<string>) {
     write(`Analysis ID: ${a.id}`);
     write(`Completed (UTC): ${a.completedAt?.toISOString() ?? "-"}`);
     write(`SHA-256: ${a.media.sha256}`);
+    const answer = mediaVerdict(a.category!, a.isDemo);
+    write(`Answer: ${answer.title}. ${answer.detail}`, 12, bold);
     write(`Risk indication: ${a.score}/100 - ${a.category ? CATEGORY_LABEL[a.category] : "-"}`, 12, bold);
     write(`Model: ${a.model?.name ?? "-"} ${a.model?.version ?? ""} (${a.model?.mode ?? "-"})`);
   }

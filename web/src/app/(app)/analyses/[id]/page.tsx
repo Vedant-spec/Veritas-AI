@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { VerdictBanner } from "@/components/verdict";
+import { mediaVerdict } from "@/lib/verdict";
 import { ProvenancePanel } from "@/components/provenance";
 import { SharePanel } from "@/components/share-panel";
 import { db } from "@/lib/server/db";
@@ -23,6 +25,7 @@ export default async function Result({ params }: { params: Promise<{ id: string 
   return (<>
     <PageHeader eyebrow="Report" title="Detection Result" subtitle={a.fileName} actions={<ActionButton url={`/api/analyses/${a.id}`} method="DELETE" label="Delete" className="btn-danger" confirm="Permanently delete this analysis and its file? This cannot be undone." redirect="/history" />} />
     <AnalysisTabs id={a.id} current="" />
+    <VerdictBanner verdict={mediaVerdict(a.category!, a.isDemo, (a.provenance as unknown as Provenance | null)?.credentials.declares_ai)} />
     {a.isDemo ? <DemoBanner /> : <ResearchNote />}
     {earlier && <p className="mb-4 rounded-xl border border-line bg-card p-3 text-sm">You checked this exact file before, on {earlier.createdAt.toLocaleDateString("en-GB", { dateStyle: "medium" })}. <Link className="text-cyan underline" href={`/analyses/${earlier.id}`}>Open that result</Link></p>}
     <div className="grid gap-4 lg:grid-cols-3">

@@ -88,7 +88,7 @@ export async function processIdentity(id: string) {
     const turn = s.turnKey && s.challenge ? { turn: await getObject(s.turnKey), direction: s.challenge } : undefined;
     const r = await compareFaces(await getObject(s.captureKey), await getObject(s.referenceKey), turn);
     // The system never marks anyone verified on its own: a person always decides.
-    const u = await update({ status: "NEEDS_REVIEW", similarity: r.similarity, liveness: r.liveness, signals: { signals: r.signals, limitations: r.limitations }, isDemo: r.model.mode === "demo", completedAt: new Date() });
+    const u = await update({ status: "NEEDS_REVIEW", similarity: r.similarity, liveness: r.liveness, signals: { signals: r.signals, limitations: r.limitations, photos: r.photo_checks }, isDemo: r.model.mode === "demo", completedAt: new Date() });
     if (!u.count) return;
     await openCase({ identityId: id }, "Identity verification awaiting human review", 1);
     await notify(s.userId, "review", "Identity check sent for review", s.label, `/identity/${id}/result`);

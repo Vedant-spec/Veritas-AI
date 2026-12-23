@@ -94,7 +94,7 @@ await check("identity flow ends in human review, never auto-verified", async () 
   assert.equal((await user(`/api/identity/${identityId}`, { method: "PUT", form: fileForm(await image(), { step: "reference" }) })).status, 409);
   for (const step of ["capture", "turn", "reference"]) assert.equal((await user(`/api/identity/${identityId}`, { method: "PUT", form: fileForm(await image(), { step }) })).status, 200);
   await until(async () => (await user(`/api/identity/${identityId}`)).data.status === "NEEDS_REVIEW");
-  await page(user, `/identity/${identityId}/result`, /Failed/); // flat test images contain no face
+  await page(user, `/identity/${identityId}/result`, /Head turn failed/); // flat test images contain no face
 });
 await check("reviewer claims, sees biometrics only after claiming, decides; user is told", async () => {
   const reviewer = await login("reviewer@veritas.test");
