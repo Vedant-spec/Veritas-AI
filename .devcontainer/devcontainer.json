@@ -4,5 +4,6 @@
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
   "forwardPorts": [3000],
   "portsAttributes": { "3000": { "label": "VERITAS AI" } },
-  "postAttachCommand": "bash .devcontainer/start.sh"
+  "postStartCommand": "bash .devcontainer/start.sh > /tmp/veritas.log 2>&1",
+  "postAttachCommand": "tail -n 30 -f /tmp/veritas.log"
 }
