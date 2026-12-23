@@ -2,7 +2,7 @@ import { z } from "zod";
 import { cookies } from "next/headers";
 import { body, fail, route } from "@/lib/server/api";
 import { db } from "@/lib/server/db";
-import { consumeRecoveryCode, consumeToken, consumeTotp, findToken, MFA_COOKIE } from "@/lib/server/services/auth";
+import { consumeRecoveryCode, consumeToken, consumeTotp, findToken, MFA_COOKIE, signInAlert } from "@/lib/server/services/auth";
 import { createSession } from "@/lib/server/session";
 import { rateLimit } from "@/lib/server/ratelimit";
 import { audit } from "@/lib/server/audit";
@@ -19,5 +19,6 @@ export const POST = route({ auth: "none", limit: [10, 300] }, async ({ req }) =>
   await consumeToken(challenge.id);
   jar.delete(MFA_COOKIE);
   await createSession(challenge.userId, "WEB");
+  signInAlert(challenge.user);
   await audit({ actorId: challenge.userId, action: "auth.login", target: challenge.userId, meta: { factor: viaTotp ? "totp" : "recovery" } });
 });

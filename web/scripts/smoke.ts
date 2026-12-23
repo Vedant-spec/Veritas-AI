@@ -201,6 +201,12 @@ await check("MFA enrolment, challenge and replay protection", async () => {
   assert.equal((await second("/api/auth/mfa", { method: "POST", json: { code: totpAt(start.data.secret, step()) } })).status, 401, "code already used");
   assert.equal((await second("/api/auth/mfa", { method: "POST", json: { code: confirm.data.recoveryCodes[0] } })).status, 200);
 });
+await check("signing in sends an alert to the account's address", async () => {
+  const count = () => readFileSync(".data/outbox.log", "utf8").split(`To: user@veritas.test\nSubject: New sign-in`).length;
+  const before = count();
+  await login("user@veritas.test");
+  await until(async () => count() === before + 1);
+});
 await check("password reset is single use and ends sessions", async () => {
   await anon("/api/auth/forgot", { method: "POST", json: { email } });
   const token = [...readFileSync(".data/outbox.log", "utf8").matchAll(/reset-password#(\S+)/g)].pop()![1];

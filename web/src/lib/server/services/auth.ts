@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import type { TokenType, User } from "@prisma/client";
 import { db } from "../db";
+import { sendMail } from "../mailer";
+import { env } from "../env";
 import { decrypt, encrypt, randomToken, sha256 } from "../crypto";
 import { hashPassword, verifyPassword } from "../password";
 import { verifyTotp } from "../../totp";
@@ -45,6 +47,17 @@ export async function checkCredentials(email: string, password: string): Promise
   return user;
 }
 
+/** Tells the account owner about a new sign-in. Not awaited: a slow mail server must not delay signing in. */
+export function signInAlert(user: { name: string; email: string }) {
+  const when = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+  void sendMail(user.email, "New sign-in to your VERITAS AI account", `Hello ${user.name},
+
+Your account was signed in to on ${when} (India time).
+
+If this was you, there is nothing to do. If it was not, reset your password now, which also signs out every device:
+${env().APP_URL}/forgot-password`).catch((e) => console.error("Sign-in alert failed:", (e as Error).message));
+}
+
 export async function login(email: string, password: string) {
   const user = await checkCredentials(email, password);
   if (user.mfaEnabled) {
@@ -53,6 +66,7 @@ export async function login(email: string, password: string) {
   }
   await createSession(user.id, "WEB");
   await audit({ actorId: user.id, action: "auth.login", target: user.id });
+  signInAlert(user);
   return { mfaRequired: false };
 }
 

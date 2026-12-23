@@ -52,7 +52,7 @@ Without `SMTP_URL` in `web/.env`, emails are written to `web/.data/outbox.log`. 
 3. In `web/.env` set `SMTP_USER` to the address and `SMTP_PASS` to the 16-character app password.
 4. In `web/`, run `npm run mail:test -- you@example.com`, then restart the web app.
 
-Free Gmail accounts are commonly reported to allow about 500 recipients a day. Addresses ending in
+A mail is sent for account confirmation, password reset and every sign-in. Free Gmail accounts are commonly reported to allow about 500 recipients a day. Addresses ending in
 `.test` (the seeded accounts) are never sent to; their messages stay in `web/.data/outbox.log`.
 
 ## Detection models
