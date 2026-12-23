@@ -1,0 +1,15 @@
+fastapi>=0.115,<1
+uvicorn>=0.32
+python-multipart>=0.0.18
+pillow>=11
+numpy>=1.26,<3
+opencv-python-headless>=4.10,<5
+c2pa-python>=0.39,<1
+# Face detection. facenet-pytorch pins an old torch, so it is installed with --no-deps (see README).
+torch>=2.6
+torchvision>=0.21
+requests>=2
+tqdm>=4
+# Research models (MODEL_MODE=research)
+timm>=1.0.20
+safetensors>=0.5

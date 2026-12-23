@@ -1,0 +1,376 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  REVIEWER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum SessionKind {
+  WEB
+  EXTENSION
+}
+
+enum TokenType {
+  PASSWORD_RESET
+  MFA_CHALLENGE
+  EXTENSION_PAIRING
+  EMAIL_VERIFY
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  REFERENCE
+  CAPTURE
+}
+
+enum JobStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum RiskCategory {
+  LOW
+  NEEDS_REVIEW
+  HIGH
+}
+
+enum IdentityStatus {
+  CONSENT_PENDING
+  CAPTURE_PENDING
+  REFERENCE_PENDING
+  QUEUED
+  PROCESSING
+  NEEDS_REVIEW
+  VERIFIED
+  NOT_VERIFIED
+  FAILED
+  WITHDRAWN
+}
+
+enum CaseStatus {
+  OPEN
+  ASSIGNED
+  DECIDED
+  APPEALED
+}
+
+enum Verdict {
+  NO_CONCERN
+  CONCERN_CONFIRMED
+  INCONCLUSIVE
+}
+
+model User {
+  id              String     @id @default(cuid())
+  email           String     @unique
+  name            String
+  passwordHash    String
+  role            Role       @default(USER)
+  status          UserStatus @default(ACTIVE)
+  mfaEnabled      Boolean    @default(false)
+  mfaSecretEnc    String?
+  mfaPendingEnc   String?
+  mfaLastStep     Int        @default(0)
+  failedLogins    Int        @default(0)
+  lockedUntil     DateTime?
+  notifyScans     Boolean    @default(true)
+  notifyReviews   Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  emailVerifiedAt DateTime?
+
+  apiKeys       ApiKey[]
+  sessions      Session[]
+  tokens        AuthToken[]
+  recoveryCodes RecoveryCode[]
+  media         MediaFile[]
+  analyses      Analysis[]
+  identities    IdentitySession[]
+  notifications Notification[]
+  assignedCases ReviewCase[]      @relation("assignee")
+  decisions     ReviewDecision[]
+}
+
+model Session {
+  id         String      @id @default(cuid())
+  tokenHash  String      @unique
+  userId     String
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       SessionKind @default(WEB)
+  userAgent  String      @default("")
+  createdAt  DateTime    @default(now())
+  lastSeenAt DateTime    @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  @@index([userId])
+}
+
+model AuthToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  type      TokenType
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([userId, type])
+}
+
+model RecoveryCode {
+  id       String    @id @default(cuid())
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash String
+  usedAt   DateTime?
+
+  @@index([userId])
+}
+
+model MediaFile {
+  id         String     @id @default(cuid())
+  ownerId    String
+  owner      User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind       MediaKind
+  mime       String
+  size       Int
+  sha256     String
+  storageKey String     @unique
+  createdAt  DateTime   @default(now())
+  purgeAfter DateTime
+  purgedAt   DateTime?
+  analyses   Analysis[]
+
+  @@index([ownerId])
+  @@index([purgeAfter, purgedAt])
+}
+
+model AiModel {
+  id        String     @id @default(cuid())
+  name      String
+  version   String
+  mode      String
+  active    Boolean    @default(true)
+  firstSeen DateTime   @default(now())
+  analyses  Analysis[]
+
+  @@unique([name, version, mode])
+}
+
+model Analysis {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaId     String
+  media       MediaFile     @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  fileName    String
+  source      String        @default("web")
+  purpose     String        @default("")
+  consentAt   DateTime      @default(now())
+  status      JobStatus     @default(QUEUED)
+  stage       String        @default("queued")
+  progress    Int           @default(0)
+  attempts    Int           @default(0)
+  lockedAt    DateTime?
+  error       String?
+  score       Int?
+  confidence  Float?
+  category    RiskCategory?
+  isDemo      Boolean       @default(true)
+  findings    Json?
+  fileChecks  Json?
+  limitations Json?
+  modelId     String?
+  model       AiModel?      @relation(fields: [modelId], references: [id])
+  createdAt   DateTime      @default(now())
+  completedAt DateTime?
+  provenance  Json?
+
+  shares  ShareLink[]
+  reports ReportIssue[]
+
+  frames     EvidenceFrame[]
+  reviewCase ReviewCase?
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model EvidenceFrame {
+  id          String   @id @default(cuid())
+  analysisId  String
+  analysis    Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  index       Int
+  timestampMs Int
+  score       Int
+  storageKey  String
+
+  @@unique([analysisId, index])
+}
+
+model IdentitySession {
+  id           String         @id @default(cuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label        String
+  status       IdentityStatus @default(CONSENT_PENDING)
+  captureKey   String?
+  referenceKey String?
+  similarity   Int?
+  liveness     String?
+  challenge    String?
+  turnKey      String?
+  signals      Json?
+  isDemo       Boolean        @default(true)
+  lockedAt     DateTime?
+  attempts     Int            @default(0)
+  purgeAfter   DateTime
+  createdAt    DateTime       @default(now())
+  completedAt  DateTime?
+
+  consent    Consent?
+  reviewCase ReviewCase?
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model Consent {
+  id          String          @id @default(cuid())
+  identityId  String          @unique
+  identity    IdentitySession @relation(fields: [identityId], references: [id], onDelete: Cascade)
+  policy      String
+  purpose     String
+  grantedAt   DateTime        @default(now())
+  withdrawnAt DateTime?
+}
+
+model ReviewCase {
+  id         String           @id @default(cuid())
+  analysisId String?          @unique
+  analysis   Analysis?        @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  identityId String?          @unique
+  identity   IdentitySession? @relation(fields: [identityId], references: [id], onDelete: Cascade)
+  status     CaseStatus       @default(OPEN)
+  priority   Int              @default(0)
+  reason     String
+  appealNote String?
+  assigneeId String?
+  assignee   User?            @relation("assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  decisions  ReviewDecision[]
+
+  @@index([status, priority])
+  @@index([assigneeId])
+}
+
+model ReviewDecision {
+  id         String     @id @default(cuid())
+  caseId     String
+  case       ReviewCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  reviewerId String
+  reviewer   User       @relation(fields: [reviewerId], references: [id])
+  verdict    Verdict
+  rationale  String
+  createdAt  DateTime   @default(now())
+
+  @@index([reviewerId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// Append-only, hash-chained. actorId is deliberately not a foreign key so history survives deletion.
+model AuditEvent {
+  seq      Int      @id @default(autoincrement())
+  at       DateTime @default(now())
+  actorId  String?
+  action   String
+  target   String?
+  meta     Json?
+  prevHash String
+  hash     String   @unique
+
+  @@index([action])
+  @@index([actorId])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
+
+model SystemSetting {
+  key   String @id
+  value Json
+}
+
+model ShareLink {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  analysisId String
+  analysis   Analysis  @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  views      Int       @default(0)
+
+  @@index([analysisId])
+}
+
+// Fingerprint of every exported PDF, so a recipient can confirm a copy is unaltered.
+model ReportIssue {
+  id         String   @id @default(cuid())
+  sha256     String   @unique
+  analysisId String
+  analysis   Analysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([analysisId])
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  prefix     String
+  tokenHash  String    @unique
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+
+  @@index([userId])
+}

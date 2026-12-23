@@ -1,0 +1,56 @@
+# Staging/production-style stack. Put a TLS-terminating reverse proxy in front of `web`.
+# Required in the shell or a .env file beside this one: POSTGRES_PASSWORD, APP_URL, DATA_ENCRYPTION_KEY, AI_SERVICE_TOKEN
+x-web-env: &web-env
+  DATABASE_URL: postgresql://veritas:${POSTGRES_PASSWORD:?required}@db:5432/veritas
+  APP_URL: ${APP_URL:?required}
+  DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?required}
+  AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?required}
+  AI_SERVICE_URL: http://ai:8000
+  STORAGE_DIR: /data/storage
+  REQUIRE_STAFF_MFA: "true"
+  SMTP_URL: ${SMTP_URL:-}
+  MAIL_FROM: ${MAIL_FROM:-VERITAS AI <no-reply@example.com>}
+  REQUIRE_VERIFIED_EMAIL: ${REQUIRE_VERIFIED_EMAIL:-false}
+  STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_ENDPOINT: ${S3_ENDPOINT:-}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  ERROR_WEBHOOK_URL: ${ERROR_WEBHOOK_URL:-}
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: veritas
+      POSTGRES_DB: veritas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U veritas"], interval: 5s, retries: 20 }
+  migrate:
+    build: ./web
+    command: ["npx", "prisma", "migrate", "deploy"]
+    environment: *web-env
+    depends_on: { db: { condition: service_healthy } }
+  ai:
+    build: ./ai-service
+    environment: { AI_SERVICE_TOKEN: "${AI_SERVICE_TOKEN:?required}", MODEL_MODE: "${MODEL_MODE:-demo}" }
+    volumes: ["./ai-service/models:/app/models:ro"]
+  web:
+    build: ./web
+    environment: *web-env
+    volumes: [media:/data]
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: { migrate: { condition: service_completed_successfully }, ai: { condition: service_started } }
+  worker:
+    build: ./web
+    command: ["node", "--conditions=react-server", "--import", "tsx", "src/worker/index.ts"]
+    environment: *web-env
+    volumes: [media:/data]
+    restart: unless-stopped
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+volumes:
+  pgdata:
+  media:

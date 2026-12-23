@@ -1,0 +1,62 @@
+{
+  "name": "veritas-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup-env.mjs",
+    "db:start": "node scripts/dev-db.mjs",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node --env-file=.env --conditions=react-server --import tsx prisma/seed.ts",
+    "dev": "next dev",
+    "worker": "node --env-file=.env --conditions=react-server --import tsx src/worker/index.ts",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "tsx --env-file=.env scripts/smoke.ts",
+    "ai": "node scripts/run-ai.mjs",
+    "openapi": "node scripts/openapi.mjs",
+    "test:browser": "node scripts/browser-test.mjs",
+    "test:load": "node scripts/load-test.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1196.0",
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/client": "^6.19.3",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "nodemailer": "^11.1.0",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/smtp-server": "^3.5.13",
+    "autocannon": "^9.0.0",
+    "axe-core": "^4.14.1",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "prisma": "^6.19.3",
+    "puppeteer-core": "^26.3.0",
+    "smtp-server": "^3.23.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.0",
+    "deepmerge-ts": "^8.0.3"
+  }
+}

@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #020d13;
+  --color-bg2: #061a22;
+  --color-card: #09232d;
+  --color-emerald: #00f0c3;
+  --color-cyan: #26ddf0;
+  --color-ink: #f1fbfc;
+  --color-muted: #91aeb6;
+  --color-warn: #ffbf47;
+  --color-crit: #ff5d6c;
+  --color-line: rgb(0 240 195 / 0.18);
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+html { color-scheme: dark; }
+body {
+  background: radial-gradient(900px 500px at 85% -10%, rgb(38 221 240 / 0.10), transparent), radial-gradient(700px 500px at -10% 110%, rgb(0 240 195 / 0.09), transparent), var(--color-bg);
+  color: var(--color-ink);
+  min-height: 100vh;
+}
+:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
+
+@utility btn {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-line p-5 backdrop-blur-md; background: linear-gradient(160deg, rgb(9 35 45 / 0.92), rgb(6 26 34 / 0.82)); }
+  .card-hover { @apply transition duration-200 hover:-translate-y-0.5 hover:border-emerald/60 hover:shadow-[0_8px_32px_rgb(0_240_195/0.12)]; }
+  .btn-primary { @apply btn text-bg hover:shadow-[0_0_24px_rgb(0_240_195/0.45)]; background: linear-gradient(100deg, var(--color-emerald), var(--color-cyan)); }
+  .btn-ghost { @apply btn border border-line text-ink hover:border-emerald/70 hover:bg-emerald/10; }
+  .btn-danger { @apply btn border border-crit/50 text-crit hover:bg-crit/10; }
+  .input { @apply min-h-11 w-full rounded-xl border border-line bg-bg2 px-4 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-emerald; }
+  .label { @apply mb-1.5 block text-xs font-medium tracking-wide text-muted; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.16em] text-emerald; }
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply border-b border-line px-3 py-3 text-xs font-semibold uppercase tracking-wider text-emerald; }
+  .table td { @apply border-b border-line/60 px-3 py-3 align-middle; }
+  .table tbody tr { @apply transition hover:bg-emerald/5; }
+  .skeleton { @apply animate-pulse rounded-xl bg-card; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Motion. The reduced-motion rule above disables all of it. */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sweep { from { stroke-dasharray: 0 100; } }
+@keyframes glow { 50% { filter: drop-shadow(0 0 18px rgb(0 240 195 / 0.55)); } }
+.rise, .pop { animation: rise 0.35s ease both; }
+.pop { animation-duration: 0.16s; }
+.rise .card { animation: rise 0.45s ease both; }
+.rise .grid > .card:nth-child(2) { animation-delay: 0.06s; }
+.rise .grid > .card:nth-child(3) { animation-delay: 0.12s; }
+.rise .grid > .card:nth-child(4) { animation-delay: 0.18s; }
+.gauge-arc { animation: sweep 0.9s ease-out both; }
+.pulse-glow { animation: glow 3s ease-in-out infinite; }
