@@ -18,6 +18,18 @@ Put that address in `APP_URL` in `web/.env` and restart the web app and worker, 
 **Anyone with the address can reach your laptop's app.** Before opening it: change the three seeded
 account passwords, set `REQUIRE_STAFF_MFA="true"`, and close the tunnel when you finish.
 
+## GitHub Codespaces: free hours, no card
+A temporary server that runs the real models. It is not 24×7 hosting.
+
+1. On the repository page choose **Code**, **Codespaces**, **Create codespace on main**.
+2. Wait. The first start builds the app and downloads about 1.5 GB of models.
+3. The terminal prints the address. Open it, or send it to a friend.
+4. To create your administrator: `docker compose run --rm web npm run admin:create -- you@example.com "Your Name"`
+
+The link works while the codespace is running. It stops after a period without your activity (set up to 240
+minutes under GitHub Settings, Codespaces) and visitors do not keep it awake. Stop it yourself when done, to
+save the monthly quota. Anyone with a public link can sign up and upload, so make it private afterwards.
+
 ## Option B: a free cloud server that stays online
 [Oracle Cloud Always Free](https://www.oracle.com/cloud/free/) offers ARM servers; sources in 2026 report
 2 CPUs and 12 GB of memory, enough for the whole stack. It asks for a card to verify identity, and a region

@@ -51,21 +51,21 @@ jobs:
         with: { node-version: 24 }
       - run: npm ci && npm run typecheck && npm run build && npm test
   docker:
-    # Builds and starts the whole stack from docker-compose.yml (demo mode, no model files).
+    # Runs the same start script GitHub Codespaces uses: models are downloaded and the stack is built.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Throwaway secrets for this run
+      - run: bash .devcontainer/start.sh
+      - name: The research models load and run
         run: |
-          {
-            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
-            echo "DATA_ENCRYPTION_KEY=$(openssl rand -base64 32)"
-            echo "AI_SERVICE_TOKEN=$(openssl rand -hex 32)"
-            echo "APP_URL=http://localhost:3000"
-          } >> "$GITHUB_ENV"
-      - run: docker compose up -d --build
-      - name: Wait for a healthy stack
-        run: timeout 180 bash -c 'until curl -sf http://localhost:3000/api/health | grep -q "\"analysis\":\"up\""; do sleep 3; done'
+          docker compose exec -T ai python -c "
+          import numpy as np
+          from app import research
+          from app.detectors import load_detector
+          assert load_detector().mode == 'research'
+          blank = np.zeros((256, 256, 3), dtype=np.uint8)
+          print(research._face_model()(blank), research._generated_model()(blank), research._identity_model()(blank[:160, :160]).shape)
+          "
       - name: Worker is running and an administrator can be created
         run: |
           sleep 10
