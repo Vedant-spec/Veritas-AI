@@ -81,5 +81,6 @@ Generate a connect code in the web app under Settings, Security.
 | `npm test` (extension, after build) | Permissions and unsafe-code checks |
 | `npm run test:browser` (web, stack running, extension built) | Real Chrome: accessibility, camera flow, extension |
 | `npm run test:load` (web, stack running) | Short local load check |
+| `.venv\Scripts\python -m app.evaluate` (ai-service) | Accuracy on your own real and fake files ([how](ai-service/evaluation/README.md)) |
 
 See also: [hosting](HOSTING.md), [project report](PROJECT_REPORT.md), [status](PROJECT_STATUS.md), [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md), [database](DATABASE_SCHEMA.md), [API](API_DOCUMENTATION.md), [security](SECURITY.md), [testing](TESTING_REPORT.md), [deployment](DEPLOYMENT_GUIDE.md), [roadmap](DEVELOPMENT_ROADMAP.md).
