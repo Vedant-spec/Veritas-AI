@@ -27,7 +27,7 @@ export function Nav({ role, name, unread }: { role: "USER" | "REVIEWER" | "ADMIN
     ?? (path.startsWith("/analyses") ? "/history" : "");
 
   return (
-    <aside className="border-b border-line bg-bg2/80 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
+    <aside className="border-b border-line bg-bg2/70 backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
       <div className="flex items-center justify-between p-4">
         <Link href="/dashboard"><Logo /></Link>
         <button type="button" className="btn-ghost px-3 lg:hidden" aria-label="Toggle navigation" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={18} /> : <Menu size={18} />}</button>
@@ -39,7 +39,7 @@ export function Nav({ role, name, unread }: { role: "USER" | "REVIEWER" | "ADMIN
               <p className="px-3 pb-1 text-[11px] uppercase tracking-widest text-muted/70">{title}</p>
               {items.map(([href, label, Icon]) => (
                 <Link key={href} href={href} aria-current={current === href ? "page" : undefined}
-                  className={`mb-0.5 flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${current === href ? "border-emerald/50 bg-emerald/15 font-semibold text-emerald" : "border-transparent text-muted hover:bg-emerald/5 hover:text-ink"}`}>
+                  className={`mb-0.5 relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${current === href ? "border-emerald/40 bg-gradient-to-r from-emerald/25 to-emerald/5 font-semibold text-emerald before:absolute before:inset-y-2 before:-left-px before:w-1 before:rounded-full before:bg-emerald" : "border-transparent text-muted hover:translate-x-0.5 hover:bg-emerald/5 hover:text-ink"}`}>
                   <Icon size={17} aria-hidden /> <span className="flex-1">{label}</span>
                   {href === "/notifications" && unread > 0 && <span className="rounded-full bg-emerald px-1.5 text-[11px] font-bold text-bg">{unread}</span>}
                 </Link>

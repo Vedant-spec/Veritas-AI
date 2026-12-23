@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { AlertTriangle, ImageIcon, ScanSearch, ShieldCheck, UserCheck, Video } from "lucide-react";
 import { requireUser } from "@/lib/server/page";
 import { db } from "@/lib/server/db";
 import { dailyCounts } from "@/lib/server/stats";
-import { dt, Empty, PageHeader, RiskBadge, Stat } from "@/components/ui";
+import { dt, Empty, RiskBadge, Stat } from "@/components/ui";
 import { ActivityChart, RiskDonut } from "@/components/charts";
 
 export const metadata = { title: "Dashboard" };
@@ -20,12 +20,21 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const [low, review, high] = [n("LOW"), n("NEEDS_REVIEW"), n("HIGH")];
   return (<>
     {(await searchParams).denied && <p role="alert" className="mb-4 rounded-xl border border-crit/50 p-3 text-sm text-crit">You do not have access to that area.</p>}
-    <PageHeader eyebrow="Overview" title={`Welcome back, ${user.name.split(" ")[0]}`} subtitle="Your scans, findings and verification activity." actions={<Link href="/detect" className="btn-primary">New analysis</Link>} />
+    <section className="hero mb-4">
+      <p className="eyebrow">Overview</p>
+      <h1 className="mt-2 text-3xl font-extrabold">Welcome back, <span className="gradient-text">{user.name.split(" ")[0]}</span></h1>
+      <p className="mt-2 max-w-lg text-muted">What would you like to check today?</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link href="/detect/image" className="btn-primary"><ImageIcon size={17} aria-hidden /> Check an image</Link>
+        <Link href="/detect/video" className="btn-ghost"><Video size={17} aria-hidden /> Check a video</Link>
+        <Link href="/identity/new" className="btn-ghost"><UserCheck size={17} aria-hidden /> Verify a person</Link>
+      </div>
+    </section>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Stat label="Completed scans" value={low + review + high} />
-      <Stat label="Flagged" value={review + high} hint="Needs review or high indication" />
-      <Stat label="Low indication" value={low} />
-      <Stat label="Identity checks accepted" value={verified} />
+      <Stat label="Completed scans" value={low + review + high} icon={<ScanSearch size={22} aria-hidden />} />
+      <Stat label="Flagged" value={review + high} hint="Needs review or high indication" icon={<AlertTriangle size={22} aria-hidden />} />
+      <Stat label="Low indication" value={low} icon={<ShieldCheck size={22} aria-hidden />} />
+      <Stat label="Identity checks accepted" value={verified} icon={<UserCheck size={22} aria-hidden />} />
     </div>
     <div className="mt-4 grid gap-4 lg:grid-cols-5">
       <section className="card lg:col-span-3"><h2 className="eyebrow mb-3">Scans, last 14 days</h2><ActivityChart data={activity} label="Scans" /></section>

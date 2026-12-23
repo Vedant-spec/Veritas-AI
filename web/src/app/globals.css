@@ -11,15 +11,30 @@
   --color-warn: #ffbf47;
   --color-crit: #ff5d6c;
   --color-line: rgb(0 240 195 / 0.18);
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: "Sora Variable", var(--font-sans);
 }
 
 html { color-scheme: dark; }
 body {
-  background: radial-gradient(900px 500px at 85% -10%, rgb(38 221 240 / 0.10), transparent), radial-gradient(700px 500px at -10% 110%, rgb(0 240 195 / 0.09), transparent), var(--color-bg);
+  background:
+    radial-gradient(1000px 600px at 90% -15%, rgb(38 221 240 / 0.17), transparent 70%),
+    radial-gradient(800px 600px at -15% 40%, rgb(0 240 195 / 0.10), transparent 70%),
+    radial-gradient(900px 500px at 60% 120%, rgb(62 120 255 / 0.10), transparent 70%),
+    var(--color-bg);
+  background-attachment: fixed;
   color: var(--color-ink);
   min-height: 100vh;
 }
+/* A faint engineering grid that fades out towards the bottom of the screen. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgb(145 174 182 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(145 174 182 / 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(120% 80% at 50% 0%, #000 20%, transparent 80%);
+}
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; }
+::selection { background: rgb(0 240 195 / 0.3); }
 :focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
 
 @utility btn {
@@ -27,14 +42,24 @@ body {
 }
 
 @layer components {
-  .card { @apply rounded-2xl border border-line p-5 backdrop-blur-md; background: linear-gradient(160deg, rgb(9 35 45 / 0.92), rgb(6 26 34 / 0.82)); }
-  .card-hover { @apply transition duration-200 hover:-translate-y-0.5 hover:border-emerald/60 hover:shadow-[0_8px_32px_rgb(0_240_195/0.12)]; }
+  .card {
+    @apply rounded-3xl border border-line p-6 backdrop-blur-md;
+    background: linear-gradient(160deg, rgb(12 44 56 / 0.88), rgb(5 24 32 / 0.84));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 40px -24px rgb(0 0 0 / 0.8);
+  }
+  .card-hover { @apply transition duration-300 hover:-translate-y-1 hover:border-emerald/60 hover:shadow-[0_20px_50px_-20px_rgb(0_240_195/0.35)]; }
+  .hero {
+    @apply relative overflow-hidden rounded-3xl border border-emerald/30 p-6 sm:p-8;
+    background: radial-gradient(500px 260px at 100% 0%, rgb(38 221 240 / 0.22), transparent 70%), radial-gradient(420px 260px at 0% 100%, rgb(0 240 195 / 0.16), transparent 70%), linear-gradient(160deg, #0b2b37, #051a23);
+  }
+  .icon-tile { @apply grid size-12 shrink-0 place-items-center rounded-2xl border border-emerald/30 text-emerald; background: linear-gradient(145deg, rgb(0 240 195 / 0.18), rgb(38 221 240 / 0.05)); }
+  .gradient-text { background: linear-gradient(95deg, var(--color-emerald), var(--color-cyan) 55%, #7fb5ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .btn-primary { @apply btn text-bg hover:shadow-[0_0_24px_rgb(0_240_195/0.45)]; background: linear-gradient(100deg, var(--color-emerald), var(--color-cyan)); }
   .btn-ghost { @apply btn border border-line text-ink hover:border-emerald/70 hover:bg-emerald/10; }
   .btn-danger { @apply btn border border-crit/50 text-crit hover:bg-crit/10; }
   .input { @apply min-h-11 w-full rounded-xl border border-line bg-bg2 px-4 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-emerald; }
   .label { @apply mb-1.5 block text-xs font-medium tracking-wide text-muted; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.16em] text-emerald; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-emerald; font-family: var(--font-sans); letter-spacing: 0.18em; }
   .table { @apply w-full text-left text-sm; }
   .table th { @apply border-b border-line px-3 py-3 text-xs font-semibold uppercase tracking-wider text-emerald; }
   .table td { @apply border-b border-line/60 px-3 py-3 align-middle; }
@@ -56,3 +81,11 @@ body {
 .rise .grid > .card:nth-child(4) { animation-delay: 0.18s; }
 .gauge-arc { animation: sweep 0.9s ease-out both; }
 .pulse-glow { animation: glow 3s ease-in-out infinite; }
+
+/* Scanner illustration */
+@keyframes scan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(232px); } }
+@keyframes blink { 50% { opacity: 0.25; } }
+.scan-line { animation: scan 4.5s ease-in-out infinite; }
+.scan-dot { animation: blink 2.4s ease-in-out infinite; }
+.scan-dot:nth-of-type(3n) { animation-delay: 0.8s; }
+.scan-dot:nth-of-type(3n+1) { animation-delay: 1.6s; }

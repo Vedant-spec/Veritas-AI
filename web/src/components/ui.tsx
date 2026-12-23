@@ -16,7 +16,7 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: { title: strin
     <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
         {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <h1 className="text-3xl font-extrabold">{title}</h1>
         {subtitle && <p className="mt-1 max-w-2xl text-sm text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -53,16 +53,20 @@ export function Gauge({ score, category, size = 180 }: { score: number; category
   );
 }
 
-export const Stat = ({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) => (
-  <div className="card card-hover">
-    <p className="text-xs uppercase tracking-wider text-muted">{label}</p>
-    <p className="mt-2 text-3xl font-bold text-emerald">{value}</p>
-    {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+export const Stat = ({ label, value, hint, icon }: { label: string; value: React.ReactNode; hint?: string; icon?: React.ReactNode }) => (
+  <div className="card card-hover flex items-start justify-between gap-3">
+    <div>
+      <p className="text-xs uppercase tracking-wider text-muted">{label}</p>
+      <p className="gradient-text mt-2 font-display text-4xl font-extrabold">{value}</p>
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+    </div>
+    {icon && <span className="icon-tile">{icon}</span>}
   </div>
 );
 
 export const Empty = ({ title, hint, href, action }: { title: string; hint?: string; href?: string; action?: string }) => (
-  <div className="py-10 text-center">
+  <div className="py-12 text-center">
+    <span aria-hidden className="icon-tile mx-auto mb-4 !size-14 text-2xl">⌕</span>
     <p className="font-semibold">{title}</p>
     {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
     {href && <Link href={href} className="btn-primary mt-4">{action}</Link>}
