@@ -10,6 +10,14 @@ async function upload(id: string, step: string, file: Blob) {
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Upload failed");
 }
 
+function cameraHelp(error: unknown) {
+  const name = error instanceof DOMException ? error.name : "";
+  if (name === "NotAllowedError") return "The camera is blocked for this page. Click the camera or lock icon beside the address, allow the camera, then reload. Preview panes inside other apps usually block cameras: open this page in Chrome or Edge.";
+  if (name === "NotFoundError") return "No camera was found. Connect one and try again.";
+  if (name === "NotReadableError") return "The camera is busy or switched off. Close other apps that use it (Zoom, Teams, the Camera app) and try again.";
+  return "The camera could not be started. Open this page in Chrome or Edge over https or http://localhost and try again.";
+}
+
 export function CameraCapture({ id, direction }: { id: string; direction: string }) {
   const router = useRouter();
   const video = useRef<HTMLVideoElement>(null);
@@ -25,11 +33,13 @@ export function CameraCapture({ id, direction }: { id: string; direction: string
   async function start() {
     setError(""); setShot(null);
     try {
+      // Undefined on pages served over plain http from anywhere but localhost.
+      if (!navigator.mediaDevices) throw new Error("insecure page");
       stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 1280 } });
       video.current!.srcObject = stream.current;
       await video.current!.play();
       setLive(true);
-    } catch { setError("Camera access was blocked or no camera is available. Allow access and try again."); }
+    } catch (e) { stop(); setError(cameraHelp(e)); }
   }
 
   function take() {
