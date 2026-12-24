@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScanSearch } from "lucide-react";
 import { CATEGORY_LABEL, DEMO_NOTICE, type Category, RESEARCH_NOTICE } from "@/lib/risk";
 
 export function Logo({ size = 36, word = true }: { size?: number; word?: boolean }) {
@@ -24,7 +25,7 @@ export function PageHeader({ title, subtitle, eyebrow, actions }: { title: strin
   );
 }
 
-const TONE = { good: "border-emerald/50 text-emerald bg-emerald/10", warn: "border-warn/50 text-warn bg-warn/10", bad: "border-crit/50 text-crit bg-crit/10", idle: "border-line text-muted" };
+const TONE = { good: "border-emerald/60 text-emerald bg-emerald/15", warn: "border-warn/60 text-warn bg-warn/15", bad: "border-crit/60 text-crit bg-crit/15", idle: "border-line text-muted bg-sky/10" };
 export type Tone = keyof typeof TONE;
 export const Badge = ({ tone = "idle", children }: { tone?: Tone; children: React.ReactNode }) => (
   <span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TONE[tone]}`}>{children}</span>
@@ -53,11 +54,11 @@ export function Gauge({ score, category, size = 180 }: { score: number; category
   );
 }
 
-export const Stat = ({ label, value, hint, icon }: { label: string; value: React.ReactNode; hint?: string; icon?: React.ReactNode }) => (
-  <div className="card card-hover flex items-start justify-between gap-3">
+export const Stat = ({ label, value, hint, icon, accent = "accent-emerald" }: { label: string; value: React.ReactNode; hint?: string; icon?: React.ReactNode; accent?: string }) => (
+  <div className={`card card-accent card-hover flex items-start justify-between gap-3 ${accent}`}>
     <div>
       <p className="text-xs uppercase tracking-wider text-muted">{label}</p>
-      <p className="gradient-text mt-2 font-display text-4xl font-extrabold">{value}</p>
+      <p className="accent-text mt-2 font-display text-4xl font-extrabold">{value}</p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
     {icon && <span className="icon-tile">{icon}</span>}
@@ -66,7 +67,7 @@ export const Stat = ({ label, value, hint, icon }: { label: string; value: React
 
 export const Empty = ({ title, hint, href, action }: { title: string; hint?: string; href?: string; action?: string }) => (
   <div className="py-12 text-center">
-    <span aria-hidden className="icon-tile mx-auto mb-4 !size-14 text-2xl">⌕</span>
+    <span className="icon-tile accent-sky mx-auto mb-4 !size-14"><ScanSearch size={26} aria-hidden /></span>
     <p className="font-semibold">{title}</p>
     {hint && <p className="mt-1 text-sm text-muted">{hint}</p>}
     {href && <Link href={href} className="btn-primary mt-4">{action}</Link>}

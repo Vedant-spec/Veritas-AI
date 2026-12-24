@@ -6,12 +6,12 @@ import { Scanner } from "@/components/scanner";
 import { currentSession } from "@/lib/server/session";
 
 const FEATURES = [
-  [FileSearch, "Image and video checks", "Models look for swapped faces and fully generated pictures, and read the file's own origin data."],
-  [ScanFace, "Identity verification", "Consent first, a live camera photo, a head-turn check and a comparison with your reference image."],
-  [Users, "A person decides", "Uncertain cases go to a human reviewer, and every decision is written to a tamper-evident log."],
-  [ShieldCheck, "Privacy built in", "Files are encrypted, deleted on schedule, and only you and an assigned reviewer can open them."],
+  [FileSearch, "Image and video checks", "Models look for swapped faces and fully generated pictures, and read the file's own origin data.", "accent-cyan"],
+  [ScanFace, "Identity verification", "Consent first, a live camera photo, a head-turn check and a comparison with your reference image.", "accent-pink"],
+  [Users, "A person decides", "Uncertain cases go to a human reviewer, and every decision is written to a tamper-evident log.", "accent-violet"],
+  [ShieldCheck, "Privacy built in", "Files are encrypted, deleted on schedule, and only you and an assigned reviewer can open them.", "accent-emerald"],
 ] as const;
-const STEPS = [["Upload", "Add a photo or video you are allowed to check, or right-click one in the browser."], ["Analyse", "The models score it and the report explains what was and was not checked."], ["Decide", "Read the plain answer, confirm with the source, or ask a reviewer."]] as const;
+const STEPS = [["Upload", "Add a photo or video you are allowed to check, or right-click one in the browser.", "accent-cyan"], ["Analyse", "The models score it and the report explains what was and was not checked.", "accent-violet"], ["Decide", "Read the plain answer, confirm with the source, or ask a reviewer.", "accent-pink"]] as const;
 
 export default async function Home() {
   if (await currentSession()) redirect("/dashboard");
@@ -34,14 +34,14 @@ export default async function Home() {
         </section>
         <section aria-labelledby="features" className="py-8">
           <h2 id="features" className="text-2xl font-bold">What it does</h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">{FEATURES.map(([Icon, title, text]) => (
-            <article key={title} className="card card-hover flex gap-4"><span className="icon-tile"><Icon size={22} aria-hidden /></span><div><h3 className="font-bold">{title}</h3><p className="mt-1 text-sm text-muted">{text}</p></div></article>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">{FEATURES.map(([Icon, title, text, accent]) => (
+            <article key={title} className={`card card-accent card-hover flex gap-4 ${accent}`}><span className="icon-tile"><Icon size={22} aria-hidden /></span><div><h3 className="font-bold">{title}</h3><p className="mt-1 text-sm text-muted">{text}</p></div></article>
           ))}</div>
         </section>
         <section aria-labelledby="how" className="py-8">
           <h2 id="how" className="text-2xl font-bold">How it works</h2>
-          <ol className="mt-5 grid gap-4 md:grid-cols-3">{STEPS.map(([title, text], i) => (
-            <li key={title} className="card"><span className="gradient-text text-4xl font-extrabold">0{i + 1}</span><h3 className="mt-3 font-bold">{title}</h3><p className="mt-1 text-sm text-muted">{text}</p></li>
+          <ol className="mt-5 grid gap-4 md:grid-cols-3">{STEPS.map(([title, text, accent], i) => (
+            <li key={title} className={`card card-accent ${accent}`}><span className="accent-text font-display text-4xl font-extrabold">0{i + 1}</span><h3 className="mt-3 font-bold">{title}</h3><p className="mt-1 text-sm text-muted">{text}</p></li>
           ))}</ol>
         </section>
       </main>

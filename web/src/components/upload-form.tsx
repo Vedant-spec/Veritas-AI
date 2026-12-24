@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { UploadCloud } from "lucide-react";
+import { ImagePlus, Video } from "lucide-react";
 
 function BatchNote({ count }: { count: number }) {
   return count > 1 ? <p className="text-sm text-muted">{count} images selected. Each is analysed separately (up to 5 at a time).</p> : null;
@@ -57,12 +57,12 @@ export function UploadForm({ kind, maxMb }: { kind: "image" | "video"; maxMb: nu
   }
 
   return (
-    <form onSubmit={submit} className="card space-y-4">
+    <form onSubmit={submit} className={`card card-accent space-y-4 ${kind === "image" ? "accent-cyan" : "accent-violet"}`}>
       <label onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files); }}
-        className={`flex min-h-56 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center transition focus-within:border-cyan ${drag ? "border-emerald bg-emerald/10" : "border-line hover:border-emerald/60"}`}>
+        className={`flex min-h-64 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition focus-within:border-cyan hover:border-[var(--a)] ${drag ? "border-[var(--a)] bg-sky/20" : "border-[color-mix(in_srgb,var(--a)_55%,transparent)] bg-bg/40"}`}>
         {preview && kind === "image" ? <img src={preview} alt="Preview of the selected file" className="max-h-64 rounded-xl" />
           : preview ? <video src={preview} controls className="max-h-64 rounded-xl" />
-          : <><UploadCloud className="text-emerald" size={40} aria-hidden /><span className="font-semibold">Drag and drop, or browse</span></>}
+          : <><span className="icon-tile !size-16">{kind === "image" ? <ImagePlus size={30} aria-hidden /> : <Video size={30} aria-hidden />}</span><span className="text-lg font-semibold">{kind === "image" ? "Drop an image here, or click to browse" : "Drop a video here, or click to browse"}</span></>}
         <span className="text-xs text-muted">{files.length ? files.map((f) => f.name).join(", ") : `${kind === "image" ? "JPG, PNG or WEBP" : "MP4 or WEBM"} up to ${maxMb} MB`}</span>
         <input type="file" accept={accept} className="sr-only" multiple={kind === "image"} onChange={(e) => pick(e.target.files)} />
       </label>

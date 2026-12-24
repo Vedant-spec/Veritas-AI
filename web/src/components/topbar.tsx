@@ -27,12 +27,12 @@ export function TopBar({ name, email, unread }: { name: string; email: string; u
         <input name="q" type="search" aria-label="Search your analyses" placeholder="Search your analyses…" maxLength={100} className="input !pl-9" />
       </form>
       <Link href="/notifications" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} className="btn-ghost relative ml-auto !px-3">
-        <Bell size={18} aria-hidden />
-        {unread > 0 && <span aria-hidden className="absolute -right-1 -top-1 rounded-full bg-emerald px-1.5 text-[11px] font-bold text-bg">{unread > 99 ? "99+" : unread}</span>}
+        <Bell size={18} aria-hidden className="text-warn" />
+        {unread > 0 && <span aria-hidden className="absolute -right-1 -top-1 rounded-full bg-warn px-1.5 text-[11px] font-bold text-bg">{unread > 99 ? "99+" : unread}</span>}
       </Link>
       <div ref={menu} className="relative">
         <button type="button" className="btn-ghost !px-2.5" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen(!open)}>
-          <span aria-hidden className="grid size-7 place-items-center rounded-full bg-emerald/20 font-bold text-emerald">{name.charAt(0).toUpperCase()}</span>
+          <span aria-hidden className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-violet to-cyan font-bold text-bg">{name.charAt(0).toUpperCase()}</span>
           <span className="hidden sm:inline">{name.split(" ")[0]}</span>
           <ChevronDown size={14} aria-hidden />
         </button>

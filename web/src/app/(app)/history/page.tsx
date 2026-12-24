@@ -29,7 +29,7 @@ export default async function History({ searchParams }: { searchParams: Promise<
       {!rows.length ? <Empty title="Nothing found" hint="Try another filter, or run a new analysis." href="/detect" action="New analysis" /> : (
         <Table head={["Date / item", "Type", "Result", "File kept until", "Action"]}>{rows.map((a) => (
           <tr key={a.id}>
-            <td><div className="flex items-center gap-3"><span className="icon-tile !size-10">{a.media.kind === "VIDEO" ? <Video size={18} aria-hidden /> : <ImageIcon size={18} aria-hidden />}</span><div className="min-w-0"><p className="max-w-xs truncate font-medium">{a.fileName}</p><p className="whitespace-nowrap text-xs text-muted">{dt(a.createdAt)}</p></div></div></td>
+            <td><div className="flex items-center gap-3"><span className={`icon-tile !size-10 ${a.media.kind === "VIDEO" ? "accent-violet" : "accent-cyan"}`}>{a.media.kind === "VIDEO" ? <Video size={18} aria-hidden /> : <ImageIcon size={18} aria-hidden />}</span><div className="min-w-0"><p className="max-w-xs truncate font-medium">{a.fileName}</p><p className="whitespace-nowrap text-xs text-muted">{dt(a.createdAt)}</p></div></div></td>
             <td>{a.media.kind === "VIDEO" ? "Video" : "Image"}</td>
             <td><RiskBadge category={a.category} status={a.status} />{a.isDemo && a.category && <span className="ml-1 text-xs text-warn">demo</span>}</td>
             <td className="text-xs text-muted">{a.media.purgedAt ? "Deleted" : a.media.purgeAfter.toISOString().slice(0, 10)}</td>
